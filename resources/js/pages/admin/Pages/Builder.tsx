@@ -3097,7 +3097,7 @@ preset,
 
         try {
 
-            const response = await fetch('/admin/media', {
+            const response = await fetch('/admin/media/data', {
 
                 headers: { Accept: 'application/json' },
 
@@ -3393,7 +3393,7 @@ function GalleryField({
     const loadMedia = async () => {
         setLoading(true);
         try {
-            const response = await fetch('/admin/media', {
+            const response = await fetch('/admin/media/data', {
                 headers: { Accept: 'application/json' },
                 credentials: 'same-origin',
             });

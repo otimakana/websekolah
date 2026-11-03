@@ -96,70 +96,82 @@ export default function Show({ news }: Props) {
                         </figure>
                     )}
 
-                    {/* Article Content */}
-                    <div
-                        className="
-                            mt-10
-                            text-[17px]
-                            leading-8
-                            text-slate-700
+{/* Article Content */}
+<div
+    className="
+        mt-10
+        text-[17px]
+        leading-8
+        text-slate-700
 
-                            [&_p]:mb-6
+        [&_p]:mb-6
 
-                            [&_h1]:mb-5
-                            [&_h1]:mt-10
-                            [&_h1]:text-3xl
-                            [&_h1]:font-bold
-                            [&_h1]:leading-tight
-                            [&_h1]:text-slate-950
+        [&_h1]:mb-5
+        [&_h1]:mt-10
+        [&_h1]:text-3xl
+        [&_h1]:font-bold
+        [&_h1]:leading-tight
+        [&_h1]:text-slate-950
 
-                            [&_h2]:mb-4
-                            [&_h2]:mt-10
-                            [&_h2]:text-2xl
-                            [&_h2]:font-bold
-                            [&_h2]:leading-tight
-                            [&_h2]:text-slate-950
+        [&_h2]:mb-4
+        [&_h2]:mt-10
+        [&_h2]:text-2xl
+        [&_h2]:font-bold
+        [&_h2]:leading-tight
+        [&_h2]:text-slate-950
 
-                            [&_h3]:mb-3
-                            [&_h3]:mt-8
-                            [&_h3]:text-xl
-                            [&_h3]:font-semibold
-                            [&_h3]:text-slate-950
+        [&_h3]:mb-3
+        [&_h3]:text-xl
+        [&_h3]:font-semibold
+        [&_h3]:text-slate-950
 
-                            [&_ul]:mb-6
-                            [&_ul]:list-disc
-                            [&_ul]:pl-7
+        [&_ul]:mb-6
+        [&_ul]:list-disc
+        [&_ul]:pl-7
 
-                            [&_ol]:mb-6
-                            [&_ol]:list-decimal
-                            [&_ol]:pl-7
+        [&_ol]:mb-6
+        [&_ol]:list-decimal
+        [&_ol]:pl-7
 
-                            [&_li]:mb-2
+        [&_li]:mb-2
 
-                            [&_blockquote]:my-8
-                            [&_blockquote]:border-l-4
-                            [&_blockquote]:border-slate-300
-                            [&_blockquote]:pl-5
-                            [&_blockquote]:italic
-                            [&_blockquote]:text-slate-500
+        [&_blockquote]:my-8
+        [&_blockquote]:border-l-4
+        [&_blockquote]:border-slate-300
+        [&_blockquote]:pl-5
+        [&_blockquote]:italic
+        [&_blockquote]:text-slate-500
 
-                            [&_a]:text-blue-600
-                            [&_a]:underline
-                            [&_a]:underline-offset-2
+        [&_a]:text-blue-600
+        [&_a]:underline
+        [&_a]:underline-offset-2
 
-                            [&_img]:mx-auto
-                            [&_img]:my-8
-                            [&_img]:block
-                            [&_img]:h-auto
-                            [&_img]:max-w-full
-                            [&_img]:rounded-2xl
-                        "
-                        dangerouslySetInnerHTML={{
-                            __html:
-                                news.content ||
-                                '<p>Belum ada isi berita.</p>',
-                        }}
-                    />
+        [&_img]:mx-auto
+        [&_img]:my-8
+        [&_img]:block
+        [&_img]:h-auto
+        [&_img]:max-w-full
+        [&_img]:rounded-2xl
+
+        /* Tiptap Text Align */
+        [&_[style*='text-align:center']]:text-center
+        [&_[style*='text-align: center']]:text-center
+
+        [&_[style*='text-align:left']]:text-left
+        [&_[style*='text-align: left']]:text-left
+
+        [&_[style*='text-align:right']]:text-right
+        [&_[style*='text-align: right']]:text-right
+
+        [&_[style*='text-align:justify']]:text-justify
+        [&_[style*='text-align: justify']]:text-justify
+    "
+    dangerouslySetInnerHTML={{
+        __html:
+            news.content ||
+            '<p>Belum ada isi berita.</p>',
+    }}
+/>
                 </article>
             </main>
         </>

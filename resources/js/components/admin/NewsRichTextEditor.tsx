@@ -18,30 +18,16 @@ import {
     ImageIcon,
     Undo2,
     Redo2,
-    X,
-    Check,
 } from 'lucide-react';
+
+import MediaPicker, {
+    type MediaItem,
+} from '@/components/admin/MediaPicker';
 
 interface NewsRichTextEditorProps {
     value: string;
     onChange: (value: string) => void;
     disabled?: boolean;
-}
-
-interface MediaItem {
-    id: number;
-    url: string;
-    filename?: string | null;
-    original_name?: string | null;
-    width?: number | null;
-    height?: number | null;
-}
-
-interface MediaResponse {
-    data: MediaItem[];
-    current_page?: number;
-    last_page?: number;
-    total?: number;
 }
 
 export default function NewsRichTextEditor({
@@ -50,9 +36,6 @@ export default function NewsRichTextEditor({
     disabled = false,
 }: NewsRichTextEditorProps) {
     const [mediaOpen, setMediaOpen] = useState(false);
-    const [media, setMedia] = useState<MediaItem[]>([]);
-    const [loadingMedia, setLoadingMedia] = useState(false);
-    const [mediaError, setMediaError] = useState<string | null>(null);
 
     const editor = useEditor({
         extensions: [
@@ -102,7 +85,8 @@ export default function NewsRichTextEditor({
             return;
         }
 
-        const previousUrl = editor.getAttributes('link').href;
+        const previousUrl =
+            editor.getAttributes('link').href;
 
         const url = window.prompt(
             'Masukkan URL',
@@ -114,7 +98,12 @@ export default function NewsRichTextEditor({
         }
 
         if (url === '') {
-            editor.chain().focus().unsetLink().run();
+            editor
+                .chain()
+                .focus()
+                .unsetLink()
+                .run();
+
             return;
         }
 
@@ -122,39 +111,10 @@ export default function NewsRichTextEditor({
             .chain()
             .focus()
             .extendMarkRange('link')
-            .setLink({ href: url })
+            .setLink({
+                href: url,
+            })
             .run();
-    };
-
-    const openMediaPicker = async () => {
-        setMediaOpen(true);
-        setLoadingMedia(true);
-        setMediaError(null);
-
-        try {
-            const response = await fetch('/admin/media', {
-                headers: {
-                    Accept: 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                },
-            });
-
-            if (!response.ok) {
-                throw new Error('Gagal mengambil Media Library.');
-            }
-
-            const result: MediaResponse = await response.json();
-
-            setMedia(result.data ?? []);
-        } catch (error) {
-            setMediaError(
-                error instanceof Error
-                    ? error.message
-                    : 'Gagal mengambil Media Library.',
-            );
-        } finally {
-            setLoadingMedia(false);
-        }
     };
 
     const insertImage = (item: MediaItem) => {
@@ -192,12 +152,17 @@ export default function NewsRichTextEditor({
     return (
         <>
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                {/* Toolbar */}
                 <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50 p-2">
                     <ToolbarButton
                         label="Bold"
                         active={editor.isActive('bold')}
                         onClick={() =>
-                            editor.chain().focus().toggleBold().run()
+                            editor
+                                .chain()
+                                .focus()
+                                .toggleBold()
+                                .run()
                         }
                     >
                         <Bold className="h-4 w-4" />
@@ -207,7 +172,11 @@ export default function NewsRichTextEditor({
                         label="Italic"
                         active={editor.isActive('italic')}
                         onClick={() =>
-                            editor.chain().focus().toggleItalic().run()
+                            editor
+                                .chain()
+                                .focus()
+                                .toggleItalic()
+                                .run()
                         }
                     >
                         <Italic className="h-4 w-4" />
@@ -217,7 +186,11 @@ export default function NewsRichTextEditor({
                         label="Underline"
                         active={editor.isActive('underline')}
                         onClick={() =>
-                            editor.chain().focus().toggleUnderline().run()
+                            editor
+                                .chain()
+                                .focus()
+                                .toggleUnderline()
+                                .run()
                         }
                     >
                         <UnderlineIcon className="h-4 w-4" />
@@ -227,12 +200,16 @@ export default function NewsRichTextEditor({
 
                     <ToolbarButton
                         label="Heading 1"
-                        active={editor.isActive('heading', { level: 1 })}
+                        active={editor.isActive('heading', {
+                            level: 1,
+                        })}
                         onClick={() =>
                             editor
                                 .chain()
                                 .focus()
-                                .toggleHeading({ level: 1 })
+                                .toggleHeading({
+                                    level: 1,
+                                })
                                 .run()
                         }
                     >
@@ -241,12 +218,16 @@ export default function NewsRichTextEditor({
 
                     <ToolbarButton
                         label="Heading 2"
-                        active={editor.isActive('heading', { level: 2 })}
+                        active={editor.isActive('heading', {
+                            level: 2,
+                        })}
                         onClick={() =>
                             editor
                                 .chain()
                                 .focus()
-                                .toggleHeading({ level: 2 })
+                                .toggleHeading({
+                                    level: 2,
+                                })
                                 .run()
                         }
                     >
@@ -255,12 +236,16 @@ export default function NewsRichTextEditor({
 
                     <ToolbarButton
                         label="Heading 3"
-                        active={editor.isActive('heading', { level: 3 })}
+                        active={editor.isActive('heading', {
+                            level: 3,
+                        })}
                         onClick={() =>
                             editor
                                 .chain()
                                 .focus()
-                                .toggleHeading({ level: 3 })
+                                .toggleHeading({
+                                    level: 3,
+                                })
                                 .run()
                         }
                     >
@@ -273,7 +258,11 @@ export default function NewsRichTextEditor({
                         label="Bullet List"
                         active={editor.isActive('bulletList')}
                         onClick={() =>
-                            editor.chain().focus().toggleBulletList().run()
+                            editor
+                                .chain()
+                                .focus()
+                                .toggleBulletList()
+                                .run()
                         }
                     >
                         <List className="h-4 w-4" />
@@ -283,7 +272,11 @@ export default function NewsRichTextEditor({
                         label="Numbered List"
                         active={editor.isActive('orderedList')}
                         onClick={() =>
-                            editor.chain().focus().toggleOrderedList().run()
+                            editor
+                                .chain()
+                                .focus()
+                                .toggleOrderedList()
+                                .run()
                         }
                     >
                         <ListOrdered className="h-4 w-4" />
@@ -293,7 +286,11 @@ export default function NewsRichTextEditor({
                         label="Quote"
                         active={editor.isActive('blockquote')}
                         onClick={() =>
-                            editor.chain().focus().toggleBlockquote().run()
+                            editor
+                                .chain()
+                                .focus()
+                                .toggleBlockquote()
+                                .run()
                         }
                     >
                         <Quote className="h-4 w-4" />
@@ -311,7 +308,7 @@ export default function NewsRichTextEditor({
 
                     <ToolbarButton
                         label="Sisipkan gambar"
-                        onClick={openMediaPicker}
+                        onClick={() => setMediaOpen(true)}
                     >
                         <ImageIcon className="h-4 w-4" />
                     </ToolbarButton>
@@ -322,7 +319,11 @@ export default function NewsRichTextEditor({
                         label="Undo"
                         disabled={!editor.can().undo()}
                         onClick={() =>
-                            editor.chain().focus().undo().run()
+                            editor
+                                .chain()
+                                .focus()
+                                .undo()
+                                .run()
                         }
                     >
                         <Undo2 className="h-4 w-4" />
@@ -332,13 +333,18 @@ export default function NewsRichTextEditor({
                         label="Redo"
                         disabled={!editor.can().redo()}
                         onClick={() =>
-                            editor.chain().focus().redo().run()
+                            editor
+                                .chain()
+                                .focus()
+                                .redo()
+                                .run()
                         }
                     >
                         <Redo2 className="h-4 w-4" />
                     </ToolbarButton>
                 </div>
 
+                {/* Editor */}
                 <div
                     className="
                         min-h-[420px]
@@ -395,81 +401,14 @@ export default function NewsRichTextEditor({
                 </div>
             </div>
 
-            {mediaOpen && (
-                <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
-                    <div className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-                        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-                            <div>
-                                <h3 className="font-semibold text-slate-900">
-                                    Pilih Gambar
-                                </h3>
-
-                                <p className="mt-0.5 text-xs text-slate-500">
-                                    Pilih gambar dari Media Library untuk
-                                    disisipkan ke dalam berita.
-                                </p>
-                            </div>
-
-                            <button
-                                type="button"
-                                onClick={() => setMediaOpen(false)}
-                                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
-                            >
-                                <X className="h-5 w-5" />
-                            </button>
-                        </div>
-
-                        <div className="overflow-y-auto p-5">
-                            {loadingMedia ? (
-                                <div className="py-16 text-center text-sm text-slate-400">
-                                    Mengambil gambar...
-                                </div>
-                            ) : mediaError ? (
-                                <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-center text-sm text-red-600">
-                                    {mediaError}
-                                </div>
-                            ) : media.length === 0 ? (
-                                <div className="rounded-xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-400">
-                                    Belum ada gambar di Media Library.
-                                </div>
-                            ) : (
-                                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                                    {media.map((item) => (
-                                        <button
-                                            key={item.id}
-                                            type="button"
-                                            onClick={() => insertImage(item)}
-                                            className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition hover:border-slate-400 hover:shadow-md"
-                                        >
-                                            <div className="aspect-[4/3] overflow-hidden bg-slate-100">
-                                                <img
-                                                    src={item.url}
-                                                    alt={
-                                                        item.original_name ||
-                                                        item.filename ||
-                                                        'Media'
-                                                    }
-                                                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                                                />
-                                            </div>
-
-                                            <div className="flex items-center justify-between gap-2 p-3">
-                                                <span className="truncate text-xs font-medium text-slate-700">
-                                                    {item.original_name ||
-                                                        item.filename ||
-                                                        'Gambar'}
-                                                </span>
-
-                                                <Check className="h-4 w-4 shrink-0 text-transparent group-hover:text-blue-600" />
-                                            </div>
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            )}
+            {/* Satu-satunya Media Library untuk Rich Text */}
+            <MediaPicker
+                open={mediaOpen}
+                onClose={() => setMediaOpen(false)}
+                onSelect={insertImage}
+                title="Pilih Gambar"
+                description="Pilih gambar dari Media Library untuk disisipkan ke dalam berita."
+            />
         </>
     );
 }
@@ -498,7 +437,9 @@ function ToolbarButton({
                 active
                     ? 'bg-slate-900 text-white'
                     : 'text-slate-600 hover:bg-slate-200',
-                disabled ? 'cursor-not-allowed opacity-30' : '',
+                disabled
+                    ? 'cursor-not-allowed opacity-30'
+                    : '',
             ].join(' ')}
         >
             {children}

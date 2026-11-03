@@ -39,7 +39,9 @@ class Media extends Model
     protected function url(): Attribute
     {
         return Attribute::get(
-            fn () => Storage::disk($this->disk ?: 'public')->url($this->path)
+            fn () => Storage::disk(
+                $this->disk ?: 'public'
+            )->url($this->path)
         );
     }
 }

@@ -7,22 +7,15 @@ import {
     Save,
     X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
+import MediaPicker, {
+    type MediaItem,
+} from '@/components/admin/MediaPicker';
 import NewsPreviewModal from '@/components/admin/NewsPreviewModal';
 import NewsRichTextEditor from '@/components/admin/NewsRichTextEditor';
 import AdminLayout from '@/layouts/admin/AdminLayout';
 import { NEWS_CATEGORIES } from '@/lib/newsCategories';
-
-interface MediaItem {
-    id: number;
-    url: string;
-    filename?: string | null;
-    original_name?: string | null;
-    width?: number | null;
-    height?: number | null;
-    size?: number | null;
-}
 
 interface NewsData {
     id: number;
@@ -36,25 +29,28 @@ interface NewsData {
     published_at: string | null;
 }
 
-interface MediaResponse {
-    data: MediaItem[];
-}
-
 interface EditNewsProps {
     news: NewsData;
 }
 
-export default function EditNews({ news }: EditNewsProps) {
+export default function EditNews({
+    news,
+}: EditNewsProps) {
     const [mediaOpen, setMediaOpen] = useState(false);
     const [previewOpen, setPreviewOpen] = useState(false);
-    const [media, setMedia] = useState<MediaItem[]>([]);
-    const [loadingMedia, setLoadingMedia] = useState(false);
+
     const [selectedMedia, setSelectedMedia] =
         useState<MediaItem | null>(
             news.featured_media ?? null,
         );
 
-    const { data, setData, put, processing, errors } = useForm({
+    const {
+        data,
+        setData,
+        put,
+        processing,
+        errors,
+    } = useForm({
         title: news.title ?? '',
         content: news.content ?? '',
         featured_media_id:
@@ -63,27 +59,9 @@ export default function EditNews({ news }: EditNewsProps) {
         is_published: Boolean(news.is_published),
     });
 
-    useEffect(() => {
-        if (!mediaOpen) {
-            return;
-        }
-
-        setLoadingMedia(true);
-
-        fetch('/admin/media')
-            .then((response) => response.json())
-            .then((result: MediaResponse) => {
-                setMedia(result.data ?? []);
-            })
-            .catch(() => {
-                setMedia([]);
-            })
-            .finally(() => {
-                setLoadingMedia(false);
-            });
-    }, [mediaOpen]);
-
-    const handleSubmit = (event: React.FormEvent) => {
+    const handleSubmit = (
+        event: React.FormEvent<HTMLFormElement>,
+    ) => {
         event.preventDefault();
 
         put(`/admin/news/${news.id}`);
@@ -100,15 +78,20 @@ export default function EditNews({ news }: EditNewsProps) {
         setData('featured_media_id', null);
     };
 
-    const formatDate = (date: string | null) => {
+    const formatDate = (
+        date: string | null,
+    ) => {
         if (!date) {
             return '-';
         }
 
-        return new Intl.DateTimeFormat('id-ID', {
-            dateStyle: 'long',
-            timeStyle: 'short',
-        }).format(new Date(date));
+        return new Intl.DateTimeFormat(
+            'id-ID',
+            {
+                dateStyle: 'long',
+                timeStyle: 'short',
+            },
+        ).format(new Date(date));
     };
 
     return (
@@ -127,13 +110,13 @@ export default function EditNews({ news }: EditNewsProps) {
                                 <ArrowLeft className="h-4 w-4" />
                             </Link>
 
-                            <div className="min-w-0">
+                            <div>
                                 <h1 className="text-xl font-bold text-slate-900">
                                     Edit Berita
                                 </h1>
 
-                                <p className="max-w-xl truncate text-sm text-slate-500">
-                                    {news.title}
+                                <p className="text-sm text-slate-500">
+                                    Perbarui konten berita sekolah.
                                 </p>
                             </div>
                         </div>
@@ -141,7 +124,9 @@ export default function EditNews({ news }: EditNewsProps) {
                         <div className="flex gap-2">
                             <button
                                 type="button"
-                                onClick={() => setPreviewOpen(true)}
+                                onClick={() =>
+                                    setPreviewOpen(true)
+                                }
                                 className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
                             >
                                 <Eye className="h-4 w-4" />
@@ -170,6 +155,7 @@ export default function EditNews({ news }: EditNewsProps) {
                         onSubmit={handleSubmit}
                         className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]"
                     >
+                        {/* Main */}
                         <div className="space-y-6">
                             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                                 <div className="mb-5">
@@ -178,10 +164,11 @@ export default function EditNews({ news }: EditNewsProps) {
                                     </h2>
 
                                     <p className="mt-1 text-sm text-slate-500">
-                                        Perbarui isi artikel berita.
+                                        Perbarui artikel menggunakan editor lengkap.
                                     </p>
                                 </div>
 
+                                {/* Judul */}
                                 <div>
                                     <label className="mb-2 block text-sm font-semibold text-slate-700">
                                         Judul Berita
@@ -196,7 +183,8 @@ export default function EditNews({ news }: EditNewsProps) {
                                                 event.target.value,
                                             )
                                         }
-                                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+                                        placeholder="Judul berita"
+                                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
                                     />
 
                                     {errors.title && (
@@ -205,11 +193,23 @@ export default function EditNews({ news }: EditNewsProps) {
                                         </p>
                                     )}
 
-                                    <p className="mt-2 text-xs text-slate-400">
-                                        Slug otomatis mengikuti judul.
-                                    </p>
+                                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+                                        <span>
+                                            Slug: /{news.slug}
+                                        </span>
+
+                                        {news.published_at && (
+                                            <span>
+                                                Terbit:{' '}
+                                                {formatDate(
+                                                    news.published_at,
+                                                )}
+                                            </span>
+                                        )}
+                                    </div>
                                 </div>
 
+                                {/* Content */}
                                 <div className="mt-6">
                                     <label className="mb-2 block text-sm font-semibold text-slate-700">
                                         Isi Berita
@@ -218,7 +218,10 @@ export default function EditNews({ news }: EditNewsProps) {
                                     <NewsRichTextEditor
                                         value={data.content}
                                         onChange={(value) =>
-                                            setData('content', value)
+                                            setData(
+                                                'content',
+                                                value,
+                                            )
                                         }
                                     />
 
@@ -231,12 +234,15 @@ export default function EditNews({ news }: EditNewsProps) {
                             </section>
                         </div>
 
+                        {/* Sidebar */}
                         <aside className="space-y-6">
+                            {/* Pengaturan */}
                             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                                 <h2 className="font-semibold text-slate-900">
                                     Pengaturan
                                 </h2>
 
+                                {/* Kategori */}
                                 <div className="mt-5">
                                     <label className="mb-2 block text-sm font-semibold text-slate-700">
                                         Kategori
@@ -275,11 +281,14 @@ export default function EditNews({ news }: EditNewsProps) {
                                     )}
                                 </div>
 
+                                {/* Publish */}
                                 <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
                                     <label className="flex cursor-pointer items-start gap-3">
                                         <input
                                             type="checkbox"
-                                            checked={data.is_published}
+                                            checked={
+                                                data.is_published
+                                            }
                                             onChange={(event) =>
                                                 setData(
                                                     'is_published',
@@ -291,37 +300,19 @@ export default function EditNews({ news }: EditNewsProps) {
 
                                         <span>
                                             <span className="block text-sm font-semibold text-slate-800">
-                                                Berita diterbitkan
+                                                Terbitkan sekarang
                                             </span>
 
                                             <span className="mt-1 block text-xs leading-5 text-slate-500">
-                                                Matikan jika ingin menyimpan
-                                                sebagai draft.
+                                                Jika aktif, berita akan tampil
+                                                di website sekolah.
                                             </span>
                                         </span>
                                     </label>
                                 </div>
-
-                                {news.published_at && (
-                                    <div className="mt-4 rounded-xl bg-slate-50 p-4">
-                                        <p className="text-xs font-medium text-slate-400">
-                                            Dipublikasikan
-                                        </p>
-
-                                        <p className="mt-1 text-sm font-semibold text-slate-700">
-                                            {formatDate(
-                                                news.published_at,
-                                            )}
-                                        </p>
-
-                                        <p className="mt-2 text-xs leading-5 text-slate-400">
-                                            Tanggal tidak berubah selama
-                                            berita tetap berstatus terbit.
-                                        </p>
-                                    </div>
-                                )}
                             </section>
 
+                            {/* Featured Image */}
                             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                                 <div className="flex items-center justify-between">
                                     <div>
@@ -341,7 +332,9 @@ export default function EditNews({ news }: EditNewsProps) {
                                     <div className="mt-4 overflow-hidden rounded-xl border border-slate-200">
                                         <div className="relative">
                                             <img
-                                                src={selectedMedia.url}
+                                                src={
+                                                    selectedMedia.url
+                                                }
                                                 alt={
                                                     selectedMedia.original_name ||
                                                     'Gambar berita'
@@ -353,6 +346,7 @@ export default function EditNews({ news }: EditNewsProps) {
                                                 type="button"
                                                 onClick={removeMedia}
                                                 className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white/90 text-slate-700 shadow-sm backdrop-blur transition hover:bg-white"
+                                                title="Hapus gambar"
                                             >
                                                 <X className="h-4 w-4" />
                                             </button>
@@ -363,12 +357,27 @@ export default function EditNews({ news }: EditNewsProps) {
                                                 {selectedMedia.original_name ||
                                                     selectedMedia.filename}
                                             </p>
+
+                                            {selectedMedia.width &&
+                                                selectedMedia.height && (
+                                                    <p className="mt-1 text-[11px] text-slate-400">
+                                                        {
+                                                            selectedMedia.width
+                                                        }
+                                                        ×
+                                                        {
+                                                            selectedMedia.height
+                                                        }
+                                                    </p>
+                                                )}
                                         </div>
                                     </div>
                                 ) : (
                                     <button
                                         type="button"
-                                        onClick={() => setMediaOpen(true)}
+                                        onClick={() =>
+                                            setMediaOpen(true)
+                                        }
                                         className="mt-4 flex w-full flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center transition hover:border-blue-400 hover:bg-blue-50/50"
                                     >
                                         <ImageIcon className="h-7 w-7 text-slate-400" />
@@ -385,7 +394,9 @@ export default function EditNews({ news }: EditNewsProps) {
 
                                 {errors.featured_media_id && (
                                     <p className="mt-2 text-sm text-red-500">
-                                        {errors.featured_media_id}
+                                        {
+                                            errors.featured_media_id
+                                        }
                                     </p>
                                 )}
                             </section>
@@ -394,77 +405,22 @@ export default function EditNews({ news }: EditNewsProps) {
                 </div>
             </AdminLayout>
 
-            {mediaOpen && (
-                <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-                    <div className="flex max-h-[85vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-                        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-                            <div>
-                                <h2 className="font-semibold text-slate-900">
-                                    Pilih Gambar
-                                </h2>
+            {/* Media Picker */}
+            <MediaPicker
+                open={mediaOpen}
+                onClose={() => setMediaOpen(false)}
+                onSelect={selectMedia}
+                selectedId={data.featured_media_id}
+                title="Pilih Gambar Utama"
+                description="Pilih gambar dari Media Library untuk digunakan sebagai featured image."
+            />
 
-                                <p className="text-xs text-slate-500">
-                                    Pilih gambar dari Media Library.
-                                </p>
-                            </div>
-
-                            <button
-                                type="button"
-                                onClick={() => setMediaOpen(false)}
-                                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
-                            >
-                                <X className="h-5 w-5" />
-                            </button>
-                        </div>
-
-                        <div className="overflow-y-auto p-5">
-                            {loadingMedia ? (
-                                <div className="flex min-h-48 items-center justify-center">
-                                    <LoaderCircle className="h-6 w-6 animate-spin text-slate-400" />
-                                </div>
-                            ) : media.length === 0 ? (
-                                <div className="py-16 text-center text-sm text-slate-400">
-                                    Belum ada media.
-                                </div>
-                            ) : (
-                                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                                    {media.map((item) => (
-                                        <button
-                                            type="button"
-                                            key={item.id}
-                                            onClick={() =>
-                                                selectMedia(item)
-                                            }
-                                            className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition hover:border-blue-500 hover:shadow-md"
-                                        >
-                                            <img
-                                                src={item.url}
-                                                alt={
-                                                    item.original_name ||
-                                                    item.filename ||
-                                                    ''
-                                                }
-                                                className="aspect-[4/3] w-full object-cover transition group-hover:scale-[1.02]"
-                                            />
-
-                                            <div className="p-3">
-                                                <p className="truncate text-xs font-medium text-slate-700">
-                                                    {item.original_name ||
-                                                        item.filename}
-                                                </p>
-                                            </div>
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            )}
-
+            {/* Preview */}
             <NewsPreviewModal
                 open={previewOpen}
-                onClose={() => setPreviewOpen(false)}
+                onClose={() =>
+                    setPreviewOpen(false)
+                }
                 title={data.title}
                 category={data.category}
                 content={data.content}
